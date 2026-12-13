@@ -72,7 +72,7 @@
       <div class="logo">⚡</div>
       <div>
         <h1>BUMX STUDIO VIP</h1>
-        <p>Hệ thống cấp Key tự động • 1 ngày / 1 thiết bị • Anti-Bypass</p>
+        <p>Hệ thống cấp Key tự động • 1 ngày / 1 thiết bị • Phantom-Shield v9.0</p>
       </div>
     </div>
     <div id="badge" class="badge">🛡️ Đang kiểm tra phiên xác thực...</div>
@@ -132,10 +132,88 @@ function detectClientBypass() {
   const ext = Boolean(window.FastForward || window.universalBypass || document.querySelector("[data-fastforward], [id*='bypass']"));
   return { webdriver: wd, ext_bypass: ext, speedhack: false, screen: `${screen.width}x${screen.height}` };
 }
-async function sha256Hex(str) {
-  const bytes = new TextEncoder().encode(str);
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
+function concatU8(...arrs) {
+  let n = 0; for (const a of arrs) n += a.length;
+  const out = new Uint8Array(n); let o = 0;
+  for (const a of arrs) { out.set(a, o); o += a.length; }
+  return out;
+}
+function bytesToHex(u8) { return Array.from(u8, (b) => b.toString(16).padStart(2, "0")).join(""); }
+function hexToBytes(h) {
+  const out = new Uint8Array(h.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16) || 0;
+  return out;
+}
+function randNoisePath() {
+  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-";
+  const b = crypto.getRandomValues(new Uint8Array(34));
+  let s1 = "", s2 = "";
+  for (let i = 0; i < 4; i++) s1 += chars[b[i] % 62];
+  for (let i = 4; i < 34; i++) s2 += chars[b[i] % chars.length];
+  return `/${s1}/${s2}`;
+}
+async function sha256TextBytes(str) {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)));
+}
+async function sha256Hex(str) { return bytesToHex(await sha256TextBytes(str)); }
+async function hmacBytes(key32, msgU8) {
+  const k = await crypto.subtle.importKey("raw", key32, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, msgU8));
+}
+async function phantomXor(encKey, iv, data) {
+  const out = new Uint8Array(data.length);
+  const k = await crypto.subtle.importKey("raw", encKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const blocks = Math.ceil(data.length / 32);
+  const ctr = new Uint8Array(16); ctr.set(iv, 0);
+  for (let b = 0; b < blocks; b++) {
+    ctr[12] = (b >>> 24) & 0xff; ctr[13] = (b >>> 16) & 0xff; ctr[14] = (b >>> 8) & 0xff; ctr[15] = b & 0xff;
+    const ks = new Uint8Array(await crypto.subtle.sign("HMAC", k, ctr));
+    const base = b * 32, lim = Math.min(32, data.length - base);
+    for (let i = 0; i < lim; i++) out[base + i] = data[base + i] ^ ks[i];
+  }
+  return out;
+}
+async function phantomWebRequest(ticket, gatePass, payload) {
+  const master = await sha256TextBytes(`PHANTOM_V9_WEB|${ticket}|${gatePass}`);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const tMask = (await sha256TextBytes(`PHANTOM_V9_TMASK|${bytesToHex(salt)}`)).slice(0, 16);
+  const tRaw = hexToBytes(ticket);
+  const maskedT = new Uint8Array(16);
+  for (let i = 0; i < 16; i++) maskedT[i] = tRaw[i] ^ tMask[i];
+
+  const nc = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
+  const fullObj = { _nc: nc, _ts_ms: Date.now(), ...payload };
+  const hdr = concatU8(new Uint8Array([(0xB2 ^ salt[0]) & 0xff]), salt, iv, maskedT);
+  const encK = await hmacBytes(master, concatU8(new TextEncoder().encode("E9|"), salt, iv));
+  const macK = await hmacBytes(master, concatU8(new TextEncoder().encode("M9|"), salt, iv));
+
+  const jb = new TextEncoder().encode(JSON.stringify(fullObj));
+  const pLen = 32 + (crypto.getRandomValues(new Uint8Array(1))[0] % 64);
+  const plain = concatU8(new Uint8Array([(pLen >>> 8) & 0xff, pLen & 0xff]), crypto.getRandomValues(new Uint8Array(pLen)), jb);
+  const ciph = await phantomXor(encK, iv, plain);
+  const tag = await hmacBytes(macK, concatU8(hdr, ciph));
+
+  const resp = await fetch(SERVER_URL + randNoisePath(), {
+    method: "POST",
+    headers: { "Content-Type": "application/octet-stream" },
+    body: concatU8(hdr, ciph, tag),
+  });
+  const rBuf = new Uint8Array(await resp.arrayBuffer());
+  if (rBuf.length < 29 + 34 + 32) throw new Error("Gói phản hồi không hợp lệ");
+  const rSalt = rBuf.slice(1, 17), rIv = rBuf.slice(17, 29);
+  if (((rBuf[0] ^ rSalt[0]) & 0xff) !== 0xB2) throw new Error("Kênh bảo mật bị từ chối");
+  const rHdr = rBuf.slice(0, 29), rCiph = rBuf.slice(29, rBuf.length - 32), rTag = rBuf.slice(rBuf.length - 32);
+  const rMacK = await hmacBytes(master, concatU8(new TextEncoder().encode("M9|"), rSalt, rIv));
+  const expTag = await hmacBytes(rMacK, concatU8(rHdr, rCiph));
+  let diff = 0; for (let i = 0; i < 32; i++) diff |= rTag[i] ^ expTag[i];
+  if (diff !== 0) throw new Error("Chữ ký AEAD phản hồi không khớp");
+  const rEncK = await hmacBytes(master, concatU8(new TextEncoder().encode("E9|"), rSalt, rIv));
+  const rPlain = await phantomXor(rEncK, rIv, rCiph);
+  const rpLen = (rPlain[0] << 8) | rPlain[1];
+  const parsed = JSON.parse(new TextDecoder().decode(rPlain.slice(2 + rpLen)));
+  if (parsed._rnc !== nc) throw new Error("Phát hiện gói tin phát lại (Replay)");
+  return parsed;
 }
 async function solvePoW(ticket, gatePass, prefix = "0000") {
   let nonce = 0;
@@ -151,6 +229,9 @@ async function solvePoW(ticket, gatePass, prefix = "0000") {
   const errCode = params.get("err");
   const ticket = params.get("s") || "";
   const gatePass = params.get("g") || "";
+  if (ticket || gatePass || errCode) {
+    try { window.history.replaceState({}, document.title, window.location.pathname); } catch {}
+  }
   if (errCode) {
     let txt = ERR_MESSAGES[errCode] || `🚫 Phiên bị từ chối (${errCode}). Hãy quay lại BUMX tạo link mới.`;
     if (errCode === "TOO_FAST_BYPASS" && params.get("sec") && params.get("need")) {
@@ -172,7 +253,7 @@ async function solvePoW(ticket, gatePass, prefix = "0000") {
   function maxTrack() { return Math.max(10, wrap.clientWidth - knob.clientWidth - 8); }
   function setPos(px) { const m = maxTrack(); const c = Math.max(0, Math.min(m, px)); knob.style.left = (4 + c) + "px"; fill.style.width = (c + 28) + "px"; return c / m; }
   async function onVerified() {
-    locked = true; slTxt.textContent = "⏳ Đang giải mã bảo mật & cấp Key..."; stEl.textContent = "Đang chạy xác thực SHA-256 Proof-of-Work...";
+    locked = true; slTxt.textContent = "⏳ Đang giải mã bảo mật & cấp Key..."; stEl.textContent = "Đang chạy xác thực Phantom AEAD + PoW...";
     const elapsedPerf = performance.now() - pageLoadedAt, elapsedWall = Date.now() - wallLoadedAt;
     const checks = detectClientBypass();
     if (elapsedPerf > 500 && Math.abs(elapsedWall - elapsedPerf) > Math.max(4000, elapsedPerf * 0.6)) checks.speedhack = true;
@@ -180,23 +261,23 @@ async function solvePoW(ticket, gatePass, prefix = "0000") {
     if (holdMs < 1850) await new Promise((r) => setTimeout(r, 1900 - holdMs));
     try {
       const powNonce = await solvePoW(ticket, gatePass, "0000");
-      const resp = await fetch(`${SERVER_URL}/api/session/claim`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ticket, gate_pass: gatePass, pow_nonce: powNonce, referrer: document.referrer || "", hold_ms: Math.round(performance.now() - pageLoadedAt), client_checks: checks }),
+      const data = await phantomWebRequest(ticket, gatePass, {
+        pow_nonce: powNonce,
+        referrer: document.referrer || "",
+        hold_ms: Math.round(performance.now() - pageLoadedAt),
+        client_checks: checks,
       });
-      const data = await resp.json();
       if (data && data.ok && data.key) {
         document.getElementById("key-text").textContent = data.key;
         document.getElementById("key-meta").textContent = `Hiệu lực: ${data.duration_hours} giờ • Khóa cứng HWID: ${data.bound_hwid_short || "1 thiết bị"}`;
         showPanel("panel-key", "✅ CẤP KEY THÀNH CÔNG", "ok");
-        try { window.history.replaceState({}, document.title, window.location.pathname); } catch {}
       } else {
         document.getElementById("err-msg").textContent = "❌ " + ((data && data.message) || "Không thể cấp Key!");
         showPanel("panel-err", "🚫 XÁC THỰC THẤT BẠI", "err");
       }
     } catch (e) {
-      document.getElementById("err-msg").textContent = "❌ Không kết nối được Server cấp Key: " + String(e);
-      showPanel("panel-err", "❌ LỖI KẾT NỐI SERVER", "err");
+      document.getElementById("err-msg").textContent = "❌ Không thể giải mã kênh cấp Key: " + String(e.message || e);
+      showPanel("panel-err", "❌ LỖI KÊNH BẢO MẬT", "err");
     }
   }
   function startDrag(x) { if (locked) return; dragging = true; startX = x; dragStartTime = Date.now(); }
