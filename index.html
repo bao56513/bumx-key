@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUMX STUDIO VIP — Cổng Nhận Key Bản Quyền</title>
+  <style>
+    :root {
+      --bg1: #070b14; --bg2: #0f172a; --glass: rgba(17, 25, 45, 0.72);
+      --border: rgba(148, 163, 184, 0.18); --accent: #38bdf8; --accent2: #818cf8;
+      --ok: #22c55e; --err: #ef4444; --text: #f1f5f9; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; color: var(--text);
+      background: radial-gradient(circle at 20% 20%, rgba(56,189,248,0.18), transparent 40%),
+                  radial-gradient(circle at 80% 80%, rgba(129,140,248,0.18), transparent 45%),
+                  linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+    .card {
+      width: 100%; max-width: 500px; background: var(--glass); border: 1px solid var(--border);
+      border-radius: 22px; padding: 28px 26px; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+      font-size: 22px; background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 8px 24px rgba(56,189,248,0.35);
+    }
+    .brand h1 { font-size: 19px; font-weight: 800; }
+    .brand p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px; margin-bottom: 16px;
+      background: rgba(56,189,248,0.14); color: var(--accent); border: 1px solid rgba(56,189,248,0.3);
+    }
+    .badge.ok { background: rgba(34,197,94,0.14); color: #4ade80; border-color: rgba(34,197,94,0.35); }
+    .badge.err { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.35); }
+    .box { background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .msg { font-size: 14px; line-height: 1.55; color: #e2e8f0; }
+    .steps { margin-top: 12px; padding-left: 18px; font-size: 13.5px; line-height: 1.7; color: #cbd5e1; }
+    .key-display {
+      font-family: "Consolas", monospace; font-size: 19px; font-weight: 800; letter-spacing: 1.2px;
+      text-align: center; padding: 15px 10px; border-radius: 12px; margin: 14px 0 10px;
+      background: rgba(2, 6, 23, 0.85); color: #4ade80; border: 1px dashed rgba(74, 222, 128, 0.55);
+      user-select: all; word-break: break-all;
+    }
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 13px 16px;
+      font-size: 14.5px; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, #16a34a, #059669);
+    }
+    .slider-wrap {
+      position: relative; height: 52px; border-radius: 999px; overflow: hidden; user-select: none;
+      background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(56,189,248,0.35); margin: 14px 0; touch-action: none;
+    }
+    .slider-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, rgba(56,189,248,0.35), rgba(34,197,94,0.45)); pointer-events: none; }
+    .slider-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13.5px; font-weight: 700; color: #cbd5e1; pointer-events: none; padding-left: 28px; }
+    .slider-knob {
+      position: absolute; left: 4px; top: 4px; width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #818cf8); display: grid; place-items: center;
+      font-size: 18px; cursor: grab; box-shadow: 0 4px 14px rgba(56,189,248,0.5);
+    }
+    .meta { font-size: 12px; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.5; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="logo">⚡</div>
+      <div>
+        <h1>BUMX STUDIO VIP</h1>
+        <p>Hệ thống cấp Key tự động • 1 ngày / 1 thiết bị • Anti-Bypass</p>
+      </div>
+    </div>
+    <div id="badge" class="badge">🛡️ Đang kiểm tra phiên xác thực...</div>
+    <div id="panel-guide" class="box hidden">
+      <div class="msg"><strong>Chào bạn!</strong> Để lấy Key miễn phí 24h (1 lần/ngày), hãy mở trực tiếp trên phần mềm <b>BUMX VIP</b>:</div>
+      <ol class="steps">
+        <li>Mở ứng dụng <b>bumx.py / BumxStudioVIP.exe</b> trên máy tính của bạn.</li>
+        <li>Bấm nút <b>"🌐 Lấy Key Miễn Phí Hôm Nay (Link4M)"</b> để tạo link riêng gắn với Mã máy bạn.</li>
+        <li>Hoàn thành vượt link Link4M bình thường (không dùng tool/extension Bypass).</li>
+        <li>Quay lại trang này nhận Key &amp; dán vào phần mềm để mở khóa 24 giờ!</li>
+      </ol>
+    </div>
+    <div id="panel-err" class="box hidden"><div class="msg" id="err-msg"></div></div>
+    <div id="panel-verify" class="box hidden">
+      <div class="msg">✅ Bạn đã vượt qua cổng <b>Link4M</b> hợp lệ!<br />Hãy <b>kéo thanh trượt bên dưới từ từ sang phải</b> để xác minh người thật &amp; nhận Key:</div>
+      <div id="slider-wrap" class="slider-wrap">
+        <div id="slider-fill" class="slider-fill"></div>
+        <div id="slider-text" class="slider-text">Kéo sang phải để nhận Key →</div>
+        <div id="slider-knob" class="slider-knob">➔</div>
+      </div>
+      <div id="verify-status" class="meta">Đang chờ xác minh thao tác người thật...</div>
+    </div>
+    <div id="panel-key" class="box hidden">
+      <div class="msg">🎉 <b>Key hôm nay của bạn đã sẵn sàng!</b> (Khóa cứng cho đúng Mã máy vừa lấy link)</div>
+      <div id="key-text" class="key-display">BUMX-XXXX-XXXX-XXXX-XXXX</div>
+      <button id="btn-copy" class="btn">📋 Sao chép Key &amp; Dán vào BUMX</button>
+      <div id="key-meta" class="meta"></div>
+    </div>
+    <div class="meta">
+      Bảo vệ chống Bypass đa tầng • Liên hệ Admin gửi <b>Mã máy (HWID)</b> để nâng cấp <b>Key VIP Tuần / Tháng / Vĩnh Viễn</b>
+    </div>
+  </div>
+<script>
+const SERVER_URL = "https://bumx-key.trangiabao548.workers.dev".replace(/\/+$/, "");
+const ERR_MESSAGES = {
+  INVALID_TICKET: "❌ Mã phiên không hợp lệ. Vui lòng bấm lấy link trực tiếp từ phần mềm BUMX.",
+  TICKET_EXPIRED: "⏰ Link đã hết hạn (quá 20 phút). Hãy quay lại BUMX bấm lấy link mới.",
+  ALREADY_CLAIMED: "🔒 Link này đã nhận Key 1 lần rồi! Mỗi link chỉ dùng đúng 1 lần duy nhất.",
+  DOUBLE_HIT_BYPASS: "🚫 Phát hiện truy cập link quá 1 lần (nghi vấn dùng web/bot Bypass)! Link đã bị hủy.",
+  BOT_AGENT_BLOCKED: "🚫 Phát hiện trình duyệt tự động / Bot Bypass! Hệ thống đã ghi nhận cảnh cáo.",
+  BYPASS_REFERRER_DETECTED: "🚫 Phát hiện nguồn từ web/tiện ích Bypass (bypass.city / FastForward...)! Link đã bị hủy.",
+  NO_LINK4M_REFERRER: "🚫 Thiếu nguồn chuyển hướng hợp lệ từ Link4M!",
+  IP_MISMATCH_BYPASS: "🚫 Sai địa chỉ IP / nhà mạng so với máy mở phần mềm BUMX (nghi vấn VPN hoặc Bypass)! Tắt VPN/Bypass và làm lại.",
+  TOO_FAST_BYPASS: "🚫 Phát hiện vượt Link4M quá nhanh! Nghi vấn dùng tool Bypass — link đã bị hủy.",
+  REPLACED_BY_NEW_SESSION: "⚠️ Bạn đã tạo một link mới khác nên link cũ này tự động bị hủy.",
+};
+function showPanel(id, badgeText, badgeCls) {
+  ["panel-guide", "panel-err", "panel-verify", "panel-key"].forEach((p) => {
+    document.getElementById(p).classList.toggle("hidden", p !== id);
+  });
+  const b = document.getElementById("badge");
+  b.textContent = badgeText;
+  b.className = "badge" + (badgeCls ? " " + badgeCls : "");
+}
+function detectClientBypass() {
+  const wd = Boolean(navigator.webdriver || window._phantom || window.callPhantom || window.__nightmare || document.__webdriver_evaluate || document.$cdc_asdjflasutopfhvcZLmcfl_);
+  const ext = Boolean(window.FastForward || window.universalBypass || document.querySelector("[data-fastforward], [id*='bypass']"));
+  return { webdriver: wd, ext_bypass: ext, speedhack: false, screen: `${screen.width}x${screen.height}` };
+}
+async function sha256Hex(str) {
+  const bytes = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function solvePoW(ticket, gatePass, prefix = "0000") {
+  let nonce = 0;
+  while (true) {
+    const h = await sha256Hex(`${ticket}:${gatePass}:${nonce}`);
+    if (h.startsWith(prefix)) return String(nonce);
+    nonce++;
+    if (nonce % 2500 === 0) await new Promise((r) => setTimeout(r, 0));
+  }
+}
+(function init() {
+  const params = new URLSearchParams(window.location.search);
+  const errCode = params.get("err");
+  const ticket = params.get("s") || "";
+  const gatePass = params.get("g") || "";
+  if (errCode) {
+    let txt = ERR_MESSAGES[errCode] || `🚫 Phiên bị từ chối (${errCode}). Hãy quay lại BUMX tạo link mới.`;
+    if (errCode === "TOO_FAST_BYPASS" && params.get("sec") && params.get("need")) {
+      txt = `🚫 Phát hiện vượt Link4M quá nhanh (${params.get("sec")}s / tối thiểu ${params.get("need")}s)! Link đã bị hủy & ghi cảnh cáo (3 lần khóa 2 giờ).`;
+    }
+    document.getElementById("err-msg").textContent = txt;
+    showPanel("panel-err", "🚫 BỊ CHẶN BỞI ANTI-BYPASS", "err");
+    return;
+  }
+  if (!/^[a-f0-9]{32}$/.test(ticket) || !/^[a-f0-9]{32}$/.test(gatePass)) {
+    showPanel("panel-guide", "ℹ️ Hướng dẫn lấy Key", "");
+    return;
+  }
+  showPanel("panel-verify", "🛡️ Bước cuối: Xác minh người thật", "");
+  const wrap = document.getElementById("slider-wrap"), fill = document.getElementById("slider-fill"), knob = document.getElementById("slider-knob");
+  const stEl = document.getElementById("verify-status"), slTxt = document.getElementById("slider-text");
+  const pageLoadedAt = performance.now(), wallLoadedAt = Date.now();
+  let dragging = false, startX = 0, dragStartTime = 0, locked = false;
+  function maxTrack() { return Math.max(10, wrap.clientWidth - knob.clientWidth - 8); }
+  function setPos(px) { const m = maxTrack(); const c = Math.max(0, Math.min(m, px)); knob.style.left = (4 + c) + "px"; fill.style.width = (c + 28) + "px"; return c / m; }
+  async function onVerified() {
+    locked = true; slTxt.textContent = "⏳ Đang giải mã bảo mật & cấp Key..."; stEl.textContent = "Đang chạy xác thực SHA-256 Proof-of-Work...";
+    const elapsedPerf = performance.now() - pageLoadedAt, elapsedWall = Date.now() - wallLoadedAt;
+    const checks = detectClientBypass();
+    if (elapsedPerf > 500 && Math.abs(elapsedWall - elapsedPerf) > Math.max(4000, elapsedPerf * 0.6)) checks.speedhack = true;
+    const holdMs = Math.max(Date.now() - dragStartTime, elapsedPerf);
+    if (holdMs < 1850) await new Promise((r) => setTimeout(r, 1900 - holdMs));
+    try {
+      const powNonce = await solvePoW(ticket, gatePass, "0000");
+      const resp = await fetch(`${SERVER_URL}/api/session/claim`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticket, gate_pass: gatePass, pow_nonce: powNonce, referrer: document.referrer || "", hold_ms: Math.round(performance.now() - pageLoadedAt), client_checks: checks }),
+      });
+      const data = await resp.json();
+      if (data && data.ok && data.key) {
+        document.getElementById("key-text").textContent = data.key;
+        document.getElementById("key-meta").textContent = `Hiệu lực: ${data.duration_hours} giờ • Khóa cứng HWID: ${data.bound_hwid_short || "1 thiết bị"}`;
+        showPanel("panel-key", "✅ CẤP KEY THÀNH CÔNG", "ok");
+        try { window.history.replaceState({}, document.title, window.location.pathname); } catch {}
+      } else {
+        document.getElementById("err-msg").textContent = "❌ " + ((data && data.message) || "Không thể cấp Key!");
+        showPanel("panel-err", "🚫 XÁC THỰC THẤT BẠI", "err");
+      }
+    } catch (e) {
+      document.getElementById("err-msg").textContent = "❌ Không kết nối được Server cấp Key: " + String(e);
+      showPanel("panel-err", "❌ LỖI KẾT NỐI SERVER", "err");
+    }
+  }
+  function startDrag(x) { if (locked) return; dragging = true; startX = x; dragStartTime = Date.now(); }
+  function moveDrag(x) { if (!dragging || locked) return; if (setPos(x - startX) >= 0.96) { dragging = false; setPos(maxTrack()); onVerified(); } }
+  function endDrag() { if (!dragging || locked) return; dragging = false; setPos(0); stEl.textContent = "Hãy kéo hết sang phải để hoàn tất xác minh!"; }
+  knob.addEventListener("mousedown", (e) => { e.preventDefault(); startDrag(e.clientX); });
+  window.addEventListener("mousemove", (e) => moveDrag(e.clientX));
+  window.addEventListener("mouseup", endDrag);
+  knob.addEventListener("touchstart", (e) => { if (e.touches[0]) startDrag(e.touches[0].clientX); }, { passive: true });
+  window.addEventListener("touchmove", (e) => { if (e.touches[0]) moveDrag(e.touches[0].clientX); }, { passive: true });
+  window.addEventListener("touchend", endDrag);
+  document.getElementById("btn-copy").addEventListener("click", async () => {
+    const k = document.getElementById("key-text").textContent.trim();
+    try { await navigator.clipboard.writeText(k); document.getElementById("btn-copy").textContent = "✅ Đã sao chép! Hãy dán vào BUMX"; }
+    catch { window.prompt("Copy Key của bạn:", k); }
+  });
+})();
+</script>
+</body>
+</html>
