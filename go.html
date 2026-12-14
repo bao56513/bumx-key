@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="origin">
+<title>BUMX Studio VIP — Cổng lấy Key 24h</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 20% 0%,#0f274a 0%,#070B14 55%);color:#E2E8F0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{width:100%;max-width:540px}
+.card{background:#0D1526;border:1px solid #1F304D;border-radius:18px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.brand{font-size:17px;font-weight:800;color:#38BDF8}
+.pill{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:#132038;border:1px solid #243554;color:#93C5FD}
+.sub{font-size:13px;color:#94A3B8;margin:0 0 14px;line-height:1.45}
+.checks{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:14px}
+.chk{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:11px;background:#09101E;border:1px solid #1F304D;font-size:13px;gap:8px}
+.st{font-weight:700;font-size:12px;text-align:right}.ok{color:#4ADE80}.bad{color:#F87171}.warn{color:#FACC15}
+.warnbox{display:none;margin-bottom:12px;padding:10px 12px;border-radius:11px;background:#2A1215;border:1px solid #7F1D1D;color:#FCA5A5;font-size:12.5px;line-height:1.45}
+.steps{background:#09101E;border:1px solid #1F304D;border-radius:12px;padding:12px 14px;margin-bottom:15px;font-size:12.5px;color:#CBD5E1;line-height:1.6}
+.cta{display:block;width:100%;text-align:center;padding:14px 18px;border-radius:12px;border:0;font-size:15px;font-weight:800;text-decoration:none;cursor:pointer;background:linear-gradient(135deg,#10B981,#059669);color:#fff}
+.cta.locked{background:#1E293B;color:#94A3B8;pointer-events:none;border:1px solid #334155}
+.rowbtn{display:flex;gap:8px;margin-top:9px}
+.sbtn{flex:1;padding:9px 12px;border-radius:10px;border:1px solid #243554;background:#132038;color:#E2E8F0;font-size:12.5px;font-weight:700;cursor:pointer}
+.override{display:none;margin-top:8px;text-align:center;font-size:11.5px;color:#64748B}
+.override a{color:#94A3B8;text-decoration:underline;cursor:pointer}
+.vip{margin-top:14px;padding:13px 14px;border-radius:14px;background:linear-gradient(135deg,#0B1A30,#0E1E2C);border:1px solid #0284C7;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vip .t{font-size:12.5px;color:#E2E8F0;line-height:1.45}.vip .t b{color:#FACC15}
+.zbtn{padding:8px 13px;border-radius:9px;border:0;background:#0284C7;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.foot{margin-top:12px;text-align:center;font-size:11.5px;color:#64748B}
+.adsbox,.ad-banner,.adsbygoogle,.pub_300x250{width:10px;height:10px;position:absolute;left:-9999px;top:-9999px}
+</style>
+</head>
+<body>
+<div class="adsbox ad-banner pub_300x250 adsbygoogle" id="abBait1" data-ad-slot="12345">&nbsp;</div>
+<div class="wrap"><div class="card">
+  <div class="top"><div class="brand">⚡ BUMX STUDIO VIP — LẤY KEY 24H</div><div class="pill" id="hwidPill">Đang tải...</div></div>
+  <p class="sub" id="subLine">Đang xác minh phiên lấy Key & kiểm tra môi trường sạch 3/3 mục...</p>
+  <div class="checks">
+    <div class="chk"><span>🌐 Mạng (không VPN / 1.1.1.1)</span><span class="st warn" id="stNet">⏳ Đang kiểm tra...</span></div>
+    <div class="chk"><span>🛡️ Chặn QC (AdBlock / Brave / DNS)</span><span class="st warn" id="stAb">⏳ Đang kiểm tra...</span></div>
+    <div class="chk"><span>🧩 JS & Cookie trình duyệt</span><span class="st warn" id="stJs">⏳ Đang kiểm tra...</span></div>
+  </div>
+  <div class="warnbox" id="warnMsg"></div>
+  <div class="steps" id="stepBox">
+    <b>Hướng dẫn vượt link nhanh:</b><br>
+    1️⃣ Tắt AdBlock / uBlock / Brave Shield / AdGuard DNS & VPN (nếu bật).<br>
+    2️⃣ Bấm nút xanh bên dưới → hoàn thành nhiệm vụ lấy mã (không dùng tool Bypass).<br>
+    3️⃣ Dán mã → tự về trang nhận Key 24h khóa đúng máy bạn!
+  </div>
+  <button id="goLink" type="button" class="cta locked">⏳ Đang kết nối máy chủ...</button>
+  <div class="rowbtn">
+    <button class="sbtn" type="button" onclick="location.reload()">🔄 Kiểm tra lại</button>
+  </div>
+  <div class="override" id="ovWrap"><span id="ovTxt">Báo nhầm?</span> <a id="ovBtn">Vẫn mở link (không khuyến nghị)</a></div>
+  <div class="vip">
+    <div class="t" id="vipText">👑 Ngại vượt link? <b>Key 1 ngày 1k nhắn riêng admin</b><br>💬 Zalo: <b style="color:#38BDF8">0866456513</b> (Trần Gia Bảo)</div>
+    <button class="zbtn" type="button" id="zaloBtn">📋 Copy Zalo</button>
+  </div>
+</div><div class="foot" id="footLine">© Bản quyền: Trần Gia Bảo • Zalo: 0866456513</div></div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  var t=(q.get("t")||"").trim();
+  var w=(q.get("w")||"").trim().replace(/\/+$/,"");
+  var b=document.getElementById("goLink"),warn=document.getElementById("warnMsg");
+  function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return c==="&"?"&amp;":c==="<"?"&lt;":c===">"?"&gt;":c==='"'?"&quot;":"&#39;";});}
+  function showErr(m){warn.style.display="block";warn.textContent=m;b.textContent="⛔ Không thể mở link";}
+  if(!/^[a-f0-9]{32}$/.test(t)||!/^https:\/\/[a-z0-9.-]+$/i.test(w)){showErr("Đường dẫn thiếu mã phiên hợp lệ — quay lại Tool bấm Lấy Key lại!");return;}
+  function detectCssAb(){
+    try{
+      var el=document.getElementById("abBait1");
+      var st=window.getComputedStyle(el);
+      return !el||st.display==="none"||st.visibility==="hidden"||el.offsetHeight===0;
+    }catch(e){return false;}
+  }
+  function detectNetAb(){
+    return new Promise(function(resolve){
+      var done=false;
+      var tid=setTimeout(function(){if(!done){done=true;resolve(false);}},2200);
+      try{
+        fetch("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",{method:"HEAD",mode:"no-cors",cache:"no-store"})
+          .then(function(){if(!done){done=true;clearTimeout(tid);resolve(false);}})
+          .catch(function(){if(!done){done=true;clearTimeout(tid);resolve(true);}});
+      }catch(e){clearTimeout(tid);resolve(false);}
+    });
+  }
+  fetch(w+"/go-info/"+encodeURIComponent(t),{mode:"cors",cache:"no-store"})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(!d||!d.ok){showErr((d&&d.message)||"Phiên lấy Key đã hết hạn!");return;}
+      if(d.already_passed&&d.redirect_url){location.href=d.redirect_url;return;}
+      var mintUrl=w+"/go-mint/"+encodeURIComponent(t)+"/"+encodeURIComponent(d.bridge_token||"");
+      var evUrl=w+"/ev/"+encodeURIComponent(t)+"/"+encodeURIComponent(d.bridge_token||"");
+      var zPhone=d.zalo_phone||"0866456513",owner=d.owner_label||"Trần Gia Bảo",price=d.price_line||"Key 1 ngày 1k nhắn riêng admin";
+      var pLbl=d.provider_label||"Link4M";
+      document.getElementById("hwidPill").textContent="HWID "+(d.hwid_short||"");
+      document.getElementById("subLine").textContent="Link "+pLbl+" chỉ được tạo khi môi trường sạch 3/3 mục bên dưới!";
+      document.getElementById("vipText").innerHTML="👑 Ngại vượt link? <b>"+esc(price)+"</b><br>💬 Zalo: <b style=\"color:#38BDF8\">"+esc(zPhone)+"</b> ("+esc(owner)+")";
+      document.getElementById("footLine").textContent="© Bản quyền: "+owner+" • Zalo: "+zPhone;
+      function sendEv(o){try{navigator.sendBeacon?navigator.sendBeacon(evUrl,JSON.stringify(o)):fetch(evUrl,{method:"POST",body:JSON.stringify(o),keepalive:true});}catch(e){}}
+      document.getElementById("zaloBtn").onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(zPhone);this.textContent="✅ Đã copy: "+zPhone;sendEv({e:"zalo"});};
+      var state={abCss:false,abNet:false,wd:false,vo:false,busy:false};
+      function unlock(){
+        b.classList.remove("locked");b.textContent="🚀 BẮT ĐẦU VƯỢT "+pLbl.toUpperCase()+" LẤY KEY 24H";
+        b.onclick=function(){
+          if(state.busy)return;
+          state.busy=true;b.classList.add("locked");b.textContent="⏳ Đang tạo link "+pLbl+" sạch...";
+          fetch(mintUrl,{method:"POST",mode:"cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({ab:(state.abCss||state.abNet)?1:0,ab_css:state.abCss?1:0,ab_net:state.abNet?1:0,wd:state.wd?1:0,vo:state.vo?1:0})})
+            .then(function(r){return r.json();})
+            .then(function(res){
+              if(res&&res.ok&&res.url){b.textContent="✅ Đang chuyển trang...";window.location.assign(res.url);}
+              else{state.busy=false;b.classList.remove("locked");b.textContent="🔄 Thử tạo link lại";showErr((res&&res.message)||"Lỗi tạo link rút gọn!");}
+            })
+            .catch(function(){state.busy=false;b.classList.remove("locked");b.textContent="🔄 Thử tạo link lại";showErr("Lỗi kết nối máy chủ!");});
+        };
+      }
+      var stNet=document.getElementById("stNet");
+      stNet.className="st "+(d.is_vpn?"bad":"ok");
+      stNet.textContent=d.is_vpn?("⚠️ VPN / Proxy / WARP (AS"+d.asn+")"):("✅ Mạng sạch ("+(d.country||"VN")+")");
+      setTimeout(function(){
+        state.abCss=detectCssAb();state.wd=Boolean(navigator.webdriver);var ck=Boolean(navigator.cookieEnabled);
+        detectNetAb().then(function(netB){
+          state.abNet=Boolean(netB);var ab=state.abCss||state.abNet;
+          document.getElementById("stAb").className="st "+(ab?"bad":"ok");
+          document.getElementById("stAb").textContent=state.abCss?"🚫 Đang bật AdBlock / uBlock!":(state.abNet?"🚫 Chặn QC (Brave / DNS)!":"✅ Không chặn QC");
+          document.getElementById("stJs").className="st "+((ck&&!state.wd)?"ok":"bad");
+          document.getElementById("stJs").textContent=state.wd?"🚫 Phát hiện Bot/WebDriver":(ck?"✅ Sẵn sàng":"🚫 Bật Cookie!");
+          if(state.wd){showErr("Phát hiện trình duyệt tự động. Mở bằng Chrome/Edge thường!");return;}
+          if(ab&&d.block_adblock){showErr("Hãy tạm tắt AdBlock / Brave Shield / AdGuard DNS rồi bấm Kiểm tra lại!");document.getElementById("ovWrap").style.display="block";}
+          else if(d.block_vpn){showErr("Phát hiện VPN / Proxy / 1.1.1.1 WARP — tắt đi rồi bấm Kiểm tra lại!");document.getElementById("ovWrap").style.display="block";}
+          else if(!ck){showErr("Trình duyệt đang tắt Cookie — hãy bật Cookie!");return;}
+          else unlock();
+          document.getElementById("ovBtn").onclick=function(){state.vo=true;unlock();document.getElementById("ovWrap").style.display="none";};
+        });
+      },150);
+    })
+    .catch(function(){showErr("Không kết nối được máy chủ Worker — kiểm tra lại mạng!");});
+})();
+</script>
+</body>
+</html>
