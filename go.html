@@ -129,7 +129,7 @@ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:c
           document.getElementById("stJs").textContent=state.wd?"🚫 Phát hiện Bot/WebDriver":(ck?"✅ Sẵn sàng":"🚫 Bật Cookie!");
           if(state.wd){showErr("Phát hiện trình duyệt tự động. Mở bằng Chrome/Edge thường!");return;}
           if(ab&&d.block_adblock){showErr("Hãy tạm tắt AdBlock / Brave Shield / AdGuard DNS rồi bấm Kiểm tra lại!");document.getElementById("ovWrap").style.display="block";}
-          else if(d.block_vpn){showErr("Phát hiện VPN / Proxy / 1.1.1.1 WARP — tắt đi rồi bấm Kiểm tra lại!");document.getElementById("ovWrap").style.display="block";}
+          else if(d.is_vpn&&d.block_vpn){showErr("Phát hiện VPN / Proxy / 1.1.1.1 WARP — tắt đi rồi bấm Kiểm tra lại!");document.getElementById("ovWrap").style.display="block";}
           else if(!ck){showErr("Trình duyệt đang tắt Cookie — hãy bật Cookie!");return;}
           else unlock();
           document.getElementById("ovBtn").onclick=function(){state.vo=true;unlock();document.getElementById("ovWrap").style.display="none";};

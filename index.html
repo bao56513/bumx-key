@@ -79,7 +79,7 @@
     <div id="panel-guide" class="box hidden">
       <div class="msg"><strong>Chào bạn!</strong> Để lấy Key miễn phí 24h (1 lần/ngày), hãy mở trực tiếp trên phần mềm <b>BUMX VIP</b>:</div>
       <ol class="steps">
-        <li>Mở ứng dụng <b>bumx.py / BumxStudioVIP.exe</b> trên máy tính của bạn.</li>
+        <li>Mở ứng dụng <b>bumx.py (PC)</b> hoặc <b>BUMX Studio VIP (Android)</b> trên thiết bị của bạn.</li>
         <li>Bấm nút <b>"🌐 Lấy Key Miễn Phí Hôm Nay (Link4M)"</b> để tạo link riêng gắn với Mã máy bạn.</li>
         <li>Hoàn thành vượt link Link4M bình thường (không dùng tool/extension Bypass).</li>
         <li>Quay lại trang này nhận Key &amp; dán vào phần mềm để mở khóa 24 giờ!</li>
@@ -118,6 +118,8 @@ const ERR_MESSAGES = {
   IP_MISMATCH_BYPASS: "🚫 Sai địa chỉ IP / nhà mạng so với máy mở phần mềm BUMX (nghi vấn VPN hoặc Bypass)! Tắt VPN/Bypass và làm lại.",
   TOO_FAST_BYPASS: "🚫 Phát hiện vượt Link4M quá nhanh! Nghi vấn dùng tool Bypass — link đã bị hủy.",
   REPLACED_BY_NEW_SESSION: "⚠️ Bạn đã tạo một link mới khác nên link cũ này tự động bị hủy.",
+  TICKET_BURNED: "🚫 Phiên lấy link này đã bị hủy do thao tác bất thường. Hãy quay lại BUMX tạo link mới.",
+  BANNED_BYPASS: "🚫 Thiết bị/IP đang bị tạm khóa 10 phút do nghi vấn Bypass. Vui lòng đợi hết 10 phút rồi thử lại.",
 };
 function showPanel(id, badgeText, badgeCls) {
   ["panel-guide", "panel-err", "panel-verify", "panel-key"].forEach((p) => {
@@ -235,7 +237,7 @@ async function solvePoW(ticket, gatePass, prefix = "0000") {
   if (errCode) {
     let txt = ERR_MESSAGES[errCode] || `🚫 Phiên bị từ chối (${errCode}). Hãy quay lại BUMX tạo link mới.`;
     if (errCode === "TOO_FAST_BYPASS" && params.get("sec") && params.get("need")) {
-      txt = `🚫 Phát hiện vượt Link4M quá nhanh (${params.get("sec")}s / tối thiểu ${params.get("need")}s)! Link đã bị hủy & ghi cảnh cáo (3 lần khóa 2 giờ).`;
+      txt = `🚫 Phát hiện vượt Link4M quá nhanh (${params.get("sec")}s / tối thiểu ${params.get("need")}s)! Link đã bị hủy & ghi cảnh cáo (3 lần khóa tạm 10 phút).`;
     }
     document.getElementById("err-msg").textContent = txt;
     showPanel("panel-err", "🚫 BỊ CHẶN BỞI ANTI-BYPASS", "err");

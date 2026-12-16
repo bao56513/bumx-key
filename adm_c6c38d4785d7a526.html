@@ -3,39 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUMX ENTERPRISE v9.0 — PHANTOM ADMIN CONSOLE</title>
+  <title>BUMX ENTERPRISE v9.2 — PHANTOM ADMIN CONSOLE</title>
   <style>
     :root { --bg1: #060913; --bg2: #0f172a; --card: rgba(17, 25, 45, 0.86); --border: rgba(148, 163, 184, 0.18); --accent: #38bdf8; --text: #f1f5f9; --muted: #94a3b8; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
     body { min-height: 100vh; color: var(--text); padding: 18px; background: linear-gradient(135deg, var(--bg1), var(--bg2)); }
-    .wrap { max-width: 1240px; margin: 0 auto; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; backdrop-filter: blur(18px); }
     h1 { font-size: 19px; margin-bottom: 3px; } h2 { font-size: 14.5px; margin-bottom: 10px; color: var(--accent); }
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input, select, textarea { background: rgba(2, 6, 23, 0.9); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 8px 11px; font-size: 13px; }
     button { border: none; border-radius: 9px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; color: #fff; cursor: pointer; background: #0284c7; }
+    button:hover { filter: brightness(1.08); }
     button.ok { background: #16a34a; } button.warn { background: #d97706; } button.err { background: #dc2626; } button.sec { background: #475569; } button.pur { background: #7c3aed; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .stat { background: rgba(2, 6, 23, 0.78); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .stat .v { font-size: 22px; font-weight: 800; color: var(--accent); } .stat .l { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 8px 7px; border-bottom: 1px solid rgba(148,163,184,0.12); text-align: left; vertical-align: middle; }
     th { color: var(--muted); font-weight: 700; }
-    .pill { padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .pill { padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; display: inline-block; }
     .ACTIVE { background: rgba(34,197,94,0.2); color: #4ade80; } .READY { background: rgba(56,189,248,0.2); color: #38bdf8; }
     .EXPIRED { background: rgba(148,163,184,0.2); color: #94a3b8; } .BANNED { background: rgba(239,68,68,0.2); color: #f87171; }
     .hidden { display: none; } .mono { font-family: Consolas, monospace; }
     .out-keys { width: 100%; min-height: 70px; margin-top: 8px; font-family: Consolas, monospace; color: #4ade80; }
     .sm { padding: 4px 7px; font-size: 11px; border-radius: 7px; }
     label.chk { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: #cbd5e1; cursor: pointer; }
+    input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-color: #38bdf8; }
+    .bulk-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 11px; background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(148,163,184,0.16); margin-bottom: 10px; }
+    .sub-hint { font-size: 11.5px; color: #94a3b8; }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="card row" style="justify-content:space-between;">
     <div>
-      <h1>👑 BUMX ENTERPRISE v9.0 — PHANTOM ADMIN</h1>
-      <div style="font-size:12px;color:#94a3b8">Mã hóa nhị phân AEAD toàn phần • Không lộ Endpoint/Header • Quản lý Khách theo Mã máy (HWID)</div>
+      <h1>👑 BUMX ENTERPRISE v9.2 — PHANTOM ADMIN</h1>
+      <div style="font-size:12px;color:#94a3b8">Mã hóa nhị phân AEAD toàn phần • Ban tạm tự mở sau 10 phút • Gỡ từng người / hàng loạt / tất cả</div>
     </div>
     <div id="auth-box" class="row">
       <input id="adm-pass" type="password" placeholder="Mật khẩu Admin..." style="width:180px" />
@@ -50,15 +54,20 @@
       <div class="stat"><div class="v" id="st-ready">0</div><div class="l">Key VIP chờ kích hoạt</div></div>
       <div class="stat"><div class="v" id="st-free">0</div><div class="l">Lượt Link4M thành công</div></div>
       <div class="stat"><div class="v" id="st-vip">0</div><div class="l">Tổng Key VIP đã tạo</div></div>
+      <div class="stat"><div class="v" id="st-banned" style="color:#fbbf24">0</div><div class="l">Đang bị Ban (Key / Tạm 10p)</div></div>
       <div class="stat"><div class="v" id="st-bypass" style="color:#f87171">0</div><div class="l">Lượt Bypass đã CHẶN</div></div>
     </div>
 
     <div class="card">
-      <h2>📢 Thông Báo Toàn Hệ Thống &amp; Bảo Trì (Đồng bộ ngay tới mọi app bumx.py)</h2>
+      <h2>📢 Thông Báo Toàn Hệ Thống, Chế Độ Mạng &amp; Bảo Trì (Đồng bộ ngay tới mọi app PC &amp; Mobile)</h2>
       <div class="row">
-        <input id="sys-notice" type="text" placeholder="Thông báo hiện trên app khách (để trống = tắt)..." style="flex:1;min-width:260px" />
-        <label class="chk"><input id="sys-maint" type="checkbox" /> 🛑 Bật Chế Độ Bảo Trì (Khóa tạm toàn bộ app)</label>
-        <input id="sys-maint-msg" type="text" placeholder="Lý do bảo trì..." style="width:220px" />
+        <input id="sys-notice" type="text" placeholder="Thông báo hiện trên app khách (để trống = tắt)..." style="flex:1;min-width:240px" />
+        <select id="sys-net-mode" title="Chế độ định tuyến API của app khách">
+          <option value="direct">⚡ API Trực tiếp trên máy khách (Direct)</option>
+          <option value="relay">🛡️ Blind-Relay qua Worker (Dự phòng)</option>
+        </select>
+        <label class="chk"><input id="sys-maint" type="checkbox" /> 🛑 Bật Chế Độ Bảo Trì</label>
+        <input id="sys-maint-msg" type="text" placeholder="Lý do bảo trì..." style="width:210px" />
         <button class="pur" onclick="saveSettings()">💾 Lưu Hệ Thống</button>
       </div>
     </div>
@@ -96,15 +105,26 @@
           <input id="search-key" type="text" placeholder="Tìm Mã máy HWID / Key / Ghi chú..." oninput="renderKeys()" style="width:240px" />
           <select id="filter-status" onchange="renderKeys()">
             <option value="ALL">Tất cả</option><option value="ACTIVE">Đang chạy</option>
-            <option value="READY">Chưa dùng</option><option value="EXPIRED">Hết hạn</option><option value="BANNED">Đã khóa</option>
+            <option value="READY">Chưa dùng</option><option value="EXPIRED">Hết hạn</option><option value="BANNED">Đang khóa (10p)</option>
           </select>
           <button class="sec" onclick="refreshAll()">🔄 Tải lại</button>
         </div>
       </div>
+
+      <div class="bulk-bar">
+        <div class="sub-hint">Tick chọn nhiều khách để thao tác hàng loạt • Bấm <b>Khóa 10p</b> sẽ tự động mở lại sau 10 phút (<span id="sel-key-cnt">0</span> đã chọn)</div>
+        <div class="row">
+          <button class="warn sm" onclick="bulkBanKeys()">🔒 Khóa 10p đã chọn</button>
+          <button class="ok sm" onclick="bulkUnbanKeys()">♻️ Gỡ khóa đã chọn</button>
+          <button class="pur sm" onclick="unbanEverything()">🔓 Gỡ Ban TẤT CẢ (Key + HWID/IP)</button>
+        </div>
+      </div>
+
       <div style="overflow-x:auto">
         <table>
           <thead>
             <tr>
+              <th style="width:30px"><input id="chk-all-keys" type="checkbox" onchange="toggleAllKeys(this.checked)" title="Chọn tất cả dòng đang hiện" /></th>
               <th>Key</th><th>Mã máy (HWID)</th><th>Trạng thái</th><th>Hạn còn lại</th><th>Ghi chú</th><th>Chỉnh Hạn / Thao Tác Nhanh</th>
             </tr>
           </thead>
@@ -115,15 +135,41 @@
 
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <h2 style="margin:0;color:#f87171">🛡️ Nhật Ký Chặn Bypass Gần Đây</h2>
+        <h2 style="margin:0;color:#fbbf24">🚫 Danh Sách Đang Bị Ban Tạm (10 phút) — Gỡ 1 chạm / Hàng loạt / Tất cả</h2>
         <div class="row">
-          <input id="in-unban" type="text" placeholder="Nhập HWID hoặc IP/24 để gỡ ban..." style="width:250px" />
-          <button class="warn" onclick="unbanTarget()">♻️ Gỡ Ban</button>
+          <input id="in-unban" type="text" placeholder="Nhập HWID, IP (tự xử lý /24) hoặc Key..." style="width:280px" class="mono" />
+          <button class="err sm" onclick="banTarget10m()">⛔ Ban 10p</button>
+          <button class="ok sm" onclick="unbanTarget()">♻️ Gỡ Ban</button>
+          <button class="warn sm" onclick="bulkUnbanActiveBans()">♻️ Gỡ Đã Chọn</button>
+          <button class="pur sm" onclick="unbanEverything()">🔓 Gỡ Ban TẤT CẢ</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;margin-bottom:16px">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:30px"><input id="chk-all-bans" type="checkbox" onchange="toggleAllBans(this.checked)" title="Chọn tất cả người đang bị ban" /></th>
+              <th>Loại</th><th>Đối tượng (HWID / IP / IP/24)</th><th>Lý do ban</th><th>Còn lại</th><th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="tb-active-bans"></tbody>
+        </table>
+      </div>
+
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.14)">
+        <h2 style="margin:0;color:#f87171">🛡️ Nhật Ký Chặn Bypass Gần Đây (3 lần = Ban tạm 10 phút)</h2>
+        <div class="row">
+          <button class="ok sm" onclick="bulkUnbanFromLogs()">♻️ Gỡ các dòng log đã chọn</button>
         </div>
       </div>
       <div style="overflow-x:auto">
         <table>
-          <thead><tr><th>Thời gian</th><th>Lý do chặn</th><th>IP</th><th>ASN / Quốc gia</th><th>Mã máy (HWID)</th><th>Referer</th></tr></thead>
+          <thead>
+            <tr>
+              <th style="width:30px"><input id="chk-all-logs" type="checkbox" onchange="toggleAllLogs(this.checked)" title="Chọn tất cả log" /></th>
+              <th>Thời gian</th><th>Lý do chặn</th><th>IP / Dải /24</th><th>ASN / Quốc gia</th><th>Mã máy (HWID)</th><th>Referer</th><th>Gỡ nhanh</th>
+            </tr>
+          </thead>
           <tbody id="tb-bypass"></tbody>
         </table>
       </div>
@@ -136,8 +182,18 @@ const SERVER_URL = "https://bumx-key.trangiabao548.workers.dev".replace(/\/+$/, 
 let ADM_PASS = sessionStorage.getItem("bumx_ap") || "";
 let ADM_TOK = sessionStorage.getItem("bumx_at") || "";
 let ALL_KEYS = [];
+let ACTIVE_BANS = [];
+let BYPASS_LOGS = [];
 let SERVER_NOW = Math.floor(Date.now() / 1000);
 
+function escHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => (
+    c === "&" ? "&amp;" : c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === '"' ? "&quot;" : "&#39;"
+  ));
+}
+function escAttr(s) {
+  return escHtml(s).replace(/`/g, "&#96;");
+}
 function concatU8(...arrs) {
   let n = 0; for (const a of arrs) n += a.length;
   const out = new Uint8Array(n); let o = 0;
@@ -219,6 +275,12 @@ async function apiPost(sub, body = {}) {
 }
 
 function fmtTime(sec) { return (!sec || sec <= 0) ? "Vĩnh viễn" : new Date(sec * 1000).toLocaleString("vi-VN"); }
+function fmtShortRemain(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  if (s <= 0) return "Hết hạn";
+  const m = Math.floor(s / 60), remS = s % 60;
+  return m > 0 ? `${m}p ${remS}s` : `${remS}s`;
+}
 function fmtRemain(k) {
   if (k.activated_at <= 0) return k.duration_hours <= 0 ? "👑 Vĩnh viễn (chờ)" : `${(k.duration_hours/24).toFixed(1).replace(/\.0$/,"")} ngày (chờ)`;
   if (k.expires_at <= 0) return "👑 Vĩnh viễn";
@@ -251,17 +313,25 @@ async function refreshAll() {
     document.getElementById("st-free").textContent = stRes.stats.total_free_claimed || 0;
     document.getElementById("st-vip").textContent = stRes.stats.total_vip_created || 0;
     document.getElementById("st-bypass").textContent = stRes.stats.total_bypass_blocked || 0;
+    const bKeys = Number(stRes.stats.banned_keys || 0);
+    const bTmp = Number(stRes.stats.active_temp_bans || (stRes.active_bans || []).length || 0);
+    document.getElementById("st-banned").textContent = `${bKeys} / ${bTmp}`;
     if (stRes.settings) {
       document.getElementById("sys-notice").value = stRes.settings.notice_text || "";
       document.getElementById("sys-maint").checked = Boolean(stRes.settings.maintenance_mode);
       document.getElementById("sys-maint-msg").value = stRes.settings.maintenance_msg || "";
+      document.getElementById("sys-net-mode").value = stRes.settings.net_mode === "relay" ? "relay" : "direct";
     }
-    document.getElementById("tb-bypass").innerHTML = (stRes.bypass_logs || []).map((b) => `
-      <tr><td>${fmtTime(b.ts)}</td><td style="color:#f87171;font-weight:700">${b.reason}</td><td class="mono">${b.ip}</td>
-      <td>AS${b.asn || 0} (${b.country || "?"})</td><td class="mono">${b.hwid || "-"}</td><td>${b.referer || "-"}</td></tr>`).join("") ||
-      `<tr><td colspan="6" style="color:#64748b">Chưa có lượt bypass nào bị chặn.</td></tr>`;
+    ACTIVE_BANS = stRes.active_bans || [];
+    BYPASS_LOGS = stRes.bypass_logs || [];
+    renderActiveBans();
+    renderBypassLogs();
   }
-  if (listRes.ok) { SERVER_NOW = listRes.server_now || SERVER_NOW; ALL_KEYS = listRes.keys || []; renderKeys(); }
+  if (listRes.ok) {
+    SERVER_NOW = listRes.server_now || SERVER_NOW;
+    ALL_KEYS = listRes.keys || [];
+    renderKeys();
+  }
 }
 
 async function saveSettings() {
@@ -269,34 +339,104 @@ async function saveSettings() {
     notice_text: document.getElementById("sys-notice").value.trim(),
     maintenance_mode: document.getElementById("sys-maint").checked,
     maintenance_msg: document.getElementById("sys-maint-msg").value.trim(),
+    net_mode: document.getElementById("sys-net-mode").value,
   });
   alert(res.ok ? "✅ " + res.message : "❌ " + res.message);
+}
+
+function updateSelectedKeyCount() {
+  const cnt = document.querySelectorAll(".chk-key:checked").length;
+  const el = document.getElementById("sel-key-cnt");
+  if (el) el.textContent = String(cnt);
+}
+function toggleAllKeys(checked) {
+  document.querySelectorAll(".chk-key").forEach((cb) => { cb.checked = checked; });
+  updateSelectedKeyCount();
+}
+function toggleAllBans(checked) {
+  document.querySelectorAll(".chk-ban").forEach((cb) => { cb.checked = checked; });
+}
+function toggleAllLogs(checked) {
+  document.querySelectorAll(".chk-log").forEach((cb) => { cb.checked = checked; });
 }
 
 function renderKeys() {
   const q = document.getElementById("search-key").value.trim().toLowerCase();
   const flt = document.getElementById("filter-status").value;
   const rows = ALL_KEYS.filter((k) => (flt === "ALL" || k.status === flt) && (!q || `${k.key} ${k.bound_hwid} ${k.device_name} ${k.note} ${k.type}`.toLowerCase().includes(q)));
-  document.getElementById("tb-keys").innerHTML = rows.map((k) => `
+  const allCb = document.getElementById("chk-all-keys");
+  if (allCb) allCb.checked = false;
+  document.getElementById("tb-keys").innerHTML = rows.map((k) => {
+    const kEsc = escAttr(k.key);
+    const hwEsc = escAttr(k.bound_hwid || "");
+    const banRem = (k.status === "BANNED" && Number(k.banned_until || 0) > SERVER_NOW)
+      ? `<div style="font-size:10px;color:#fbbf24;margin-top:2px">⏳ Mở sau ${fmtShortRemain(Number(k.banned_until) - SERVER_NOW)}</div>`
+      : (k.status === "BANNED" ? `<div style="font-size:10px;color:#f87171;margin-top:2px">Khóa thủ công</div>` : "");
+    return `
     <tr>
-      <td class="mono" style="font-weight:700">${k.key}<div style="font-size:10.5px;color:#94a3b8">${k.type}</div></td>
-      <td class="mono">${k.bound_hwid ? k.bound_hwid.slice(0, 14) + "...<div style='font-size:10.5px;color:#94a3b8'>" + (k.device_name || "PC") + "</div>" : "<span style='color:#64748b'>(Chưa gắn máy)</span>"}</td>
-      <td><span class="pill ${k.status}">${k.status}</span></td>
-      <td style="font-weight:700;color:#38bdf8">${fmtRemain(k)}<div style="font-size:10px;color:#94a3b8">${k.activated_at > 0 ? fmtTime(k.expires_at) : ""}</div></td>
-      <td>${k.note || "-"}</td>
+      <td><input type="checkbox" class="chk-key" value="${kEsc}" onchange="updateSelectedKeyCount()" /></td>
+      <td class="mono" style="font-weight:700">${escHtml(k.key)}<div style="font-size:10.5px;color:#94a3b8">${escHtml(k.type)}</div></td>
+      <td class="mono" title="${hwEsc}">${k.bound_hwid ? escHtml(k.bound_hwid.slice(0, 14)) + "...<div style='font-size:10.5px;color:#94a3b8'>" + escHtml(k.device_name || "PC") + "</div>" : "<span style='color:#64748b'>(Chưa gắn máy)</span>"}</td>
+      <td><span class="pill ${escAttr(k.status)}">${escHtml(k.status)}</span>${banRem}</td>
+      <td style="font-weight:700;color:#38bdf8">${escHtml(fmtRemain(k))}<div style="font-size:10px;color:#94a3b8">${k.activated_at > 0 ? escHtml(fmtTime(k.expires_at)) : ""}</div></td>
+      <td>${escHtml(k.note || "-")}</td>
       <td>
         <div class="row" style="gap:4px">
-          <button class="ok sm" onclick="addHours('${k.key}', 24)">+1d</button>
-          <button class="ok sm" onclick="addHours('${k.key}', 168)">+7d</button>
-          <button class="ok sm" onclick="addHours('${k.key}', 720)">+30d</button>
-          <button class="pur sm" onclick="promptSetDays('${k.key}')">✏️ Sửa hạn</button>
-          <button class="sec sm" onclick="promptSetHwid('${k.key}','${k.bound_hwid||""}')">🖥️ Gắn máy</button>
-          <button class="sec sm" onclick="promptSetNote('${k.key}')">📝 Note</button>
-          ${k.status === "BANNED" ? `<button class="ok sm" onclick="keyAct('unban','${k.key}')">Mở</button>` : `<button class="warn sm" onclick="keyAct('ban','${k.key}')">Khóa</button>`}
-          <button class="err sm" onclick="keyAct('delete','${k.key}')">Xóa</button>
+          <button class="ok sm" onclick="addHours('${kEsc}', 24)">+1d</button>
+          <button class="ok sm" onclick="addHours('${kEsc}', 168)">+7d</button>
+          <button class="ok sm" onclick="addHours('${kEsc}', 720)">+30d</button>
+          <button class="pur sm" onclick="promptSetDays('${kEsc}')">✏️ Sửa hạn</button>
+          <button class="sec sm" onclick="promptSetHwid('${kEsc}','${hwEsc}')">🖥️ Gắn máy</button>
+          <button class="sec sm" onclick="promptSetNote('${kEsc}')">📝 Note</button>
+          ${k.status === "BANNED"
+            ? `<button class="ok sm" onclick="keyAct('unban','${kEsc}')">♻️ Mở</button>`
+            : `<button class="warn sm" onclick="keyAct('ban','${kEsc}')">🔒 Khóa 10p</button>`}
+          <button class="err sm" onclick="keyAct('delete','${kEsc}')">Xóa</button>
         </div>
       </td>
-    </tr>`).join("") || `<tr><td colspan="6" style="color:#64748b">Không có Key nào phù hợp.</td></tr>`;
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" style="color:#64748b">Không có Key nào phù hợp.</td></tr>`;
+  updateSelectedKeyCount();
+}
+
+function renderActiveBans() {
+  const allCb = document.getElementById("chk-all-bans");
+  if (allCb) allCb.checked = false;
+  document.getElementById("tb-active-bans").innerHTML = (ACTIVE_BANS || []).map((b) => {
+    const tgt = String(b.target || "");
+    const rawIp = String(b.raw_ip || "");
+    const subInfo = rawIp && rawIp !== tgt ? `<div style="font-size:10.5px;color:#94a3b8">IP gốc: ${escHtml(rawIp)}</div>` : "";
+    return `
+    <tr>
+      <td><input type="checkbox" class="chk-ban" value="${escAttr(tgt)}" data-raw-ip="${escAttr(rawIp)}" data-hwid="${escAttr(b.hwid || "")}" /></td>
+      <td><span class="pill BANNED">${escHtml(String(b.scope || "BAN").toUpperCase())}</span></td>
+      <td class="mono">${escHtml(tgt)}${subInfo}</td>
+      <td style="color:#fca5a5">${escHtml(b.reason || "-")}</td>
+      <td style="color:#fbbf24;font-weight:700">⏳ ${escHtml(fmtShortRemain(b.remain || (Number(b.until || 0) - SERVER_NOW)))}</td>
+      <td><button class="ok sm" onclick="quickUnbanMany(['${escAttr(tgt)}','${escAttr(rawIp)}','${escAttr(b.hwid || "")}'])">♻️ Gỡ ngay</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="6" style="color:#4ade80">✅ Hiện không có HWID / IP nào đang bị ban tạm.</td></tr>`;
+}
+
+function renderBypassLogs() {
+  const allCb = document.getElementById("chk-all-logs");
+  if (allCb) allCb.checked = false;
+  document.getElementById("tb-bypass").innerHTML = (BYPASS_LOGS || []).map((b) => {
+    const ip = String(b.ip || "");
+    const pfx = String(b.prefix || "");
+    const hw = String(b.hwid || "");
+    return `
+    <tr>
+      <td><input type="checkbox" class="chk-log" data-ip="${escAttr(ip)}" data-pfx="${escAttr(pfx)}" data-hwid="${escAttr(hw)}" /></td>
+      <td>${escHtml(fmtTime(b.ts))}</td>
+      <td style="color:#f87171;font-weight:700">${escHtml(b.reason)}</td>
+      <td class="mono">${escHtml(ip)}${pfx && pfx !== ip ? `<div style="font-size:10px;color:#94a3b8">${escHtml(pfx)}</div>` : ""}</td>
+      <td>AS${escHtml(b.asn || 0)} (${escHtml(b.country || "?")})</td>
+      <td class="mono">${escHtml(hw || "-")}</td>
+      <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis">${escHtml(b.referer || "-")}</td>
+      <td><button class="ok sm" onclick="quickUnbanMany(['${escAttr(hw)}','${escAttr(ip)}','${escAttr(pfx)}'])">♻️ Gỡ</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="8" style="color:#64748b">Chưa có lượt bypass nào bị chặn.</td></tr>`;
 }
 
 async function createKeys() {
@@ -343,14 +483,79 @@ async function promptSetNote(key) {
 }
 async function keyAct(action, key) {
   if (action === "delete" && !confirm(`Xóa vĩnh viễn Key ${key}?`)) return;
-  const res = await apiPost("/action", { action, key });
+  const payload = action === "ban" ? { action, key, ban_seconds: 600 } : { action, key };
+  const res = await apiPost("/action", payload);
   if (!res.ok) alert("❌ " + res.message); else refreshAll();
 }
+async function bulkBanKeys() {
+  const keys = Array.from(document.querySelectorAll(".chk-key:checked")).map((cb) => cb.value).filter(Boolean);
+  if (keys.length === 0) return alert("Hãy tick chọn ít nhất 1 Key để khóa tạm 10 phút!");
+  if (!confirm(`Khóa tạm 10 phút cho ${keys.length} Key đã chọn?`)) return;
+  const res = await apiPost("/action", { action: "bulk_ban", keys, ban_seconds: 600 });
+  alert(res.ok ? "✅ " + res.message : "❌ " + res.message);
+  if (res.ok) refreshAll();
+}
+async function bulkUnbanKeys() {
+  const keys = Array.from(document.querySelectorAll(".chk-key:checked")).map((cb) => cb.value).filter(Boolean);
+  if (keys.length === 0) return alert("Hãy tick chọn ít nhất 1 Key cần gỡ khóa/ban!");
+  const res = await apiPost("/action", { action: "bulk_unban", keys });
+  alert(res.ok ? "✅ " + res.message : "❌ " + res.message);
+  if (res.ok) refreshAll();
+}
+async function banTarget10m() {
+  const t = document.getElementById("in-unban").value.trim();
+  if (!t) return alert("Nhập HWID hoặc IP cần ban 10 phút!");
+  const res = await apiPost("/action", { action: "ban_target", target: t, ban_seconds: 600 });
+  alert(res.ok ? "✅ " + res.message : "❌ " + res.message);
+  if (res.ok) { document.getElementById("in-unban").value = ""; refreshAll(); }
+}
 async function unbanTarget() {
-  const t = document.getElementById("in-unban").value.trim(); if (!t) return;
+  const t = document.getElementById("in-unban").value.trim();
+  if (!t) return alert("Nhập HWID, IP hoặc Key cần gỡ ban!");
   const res = await apiPost("/action", { action: "unban_all_target", target: t });
   alert(res.ok ? "✅ " + res.message : "❌ " + res.message);
+  if (res.ok) { document.getElementById("in-unban").value = ""; refreshAll(); }
 }
+async function quickUnbanMany(list) {
+  const targets = Array.from(new Set((list || []).map((x) => String(x || "").trim()).filter(Boolean)));
+  if (targets.length === 0) return;
+  const res = await apiPost("/action", { action: "bulk_unban", targets });
+  alert(res.ok ? "✅ " + res.message : "❌ " + res.message);
+  if (res.ok) refreshAll();
+}
+async function bulkUnbanActiveBans() {
+  const targets = [];
+  document.querySelectorAll(".chk-ban:checked").forEach((cb) => {
+    if (cb.value) targets.push(cb.value);
+    if (cb.dataset.rawIp) targets.push(cb.dataset.rawIp);
+    if (cb.dataset.hwid) targets.push(cb.dataset.hwid);
+  });
+  const uniq = Array.from(new Set(targets.filter(Boolean)));
+  if (uniq.length === 0) return alert("Hãy tick chọn ít nhất 1 người trong danh sách đang bị ban!");
+  const res = await apiPost("/action", { action: "bulk_unban", targets: uniq });
+  alert(res.ok ? "✅ " + res.message : "❌ " + res.message);
+  if (res.ok) refreshAll();
+}
+async function bulkUnbanFromLogs() {
+  const targets = [];
+  document.querySelectorAll(".chk-log:checked").forEach((cb) => {
+    if (cb.dataset.hwid) targets.push(cb.dataset.hwid);
+    if (cb.dataset.ip) targets.push(cb.dataset.ip);
+    if (cb.dataset.pfx) targets.push(cb.dataset.pfx);
+  });
+  const uniq = Array.from(new Set(targets.filter(Boolean)));
+  if (uniq.length === 0) return alert("Hãy tick chọn ít nhất 1 dòng trong Nhật ký Bypass để gỡ ban!");
+  const res = await apiPost("/action", { action: "bulk_unban", targets: uniq });
+  alert(res.ok ? "✅ " + res.message : "❌ " + res.message);
+  if (res.ok) refreshAll();
+}
+async function unbanEverything() {
+  if (!confirm("🔓 Xác nhận GỠ BAN TẤT CẢ mọi Key đang khóa + toàn bộ HWID / IP / Strikes đang bị chặn trên server?")) return;
+  const res = await apiPost("/action", { action: "unban_everything" });
+  alert(res.ok ? "✅ " + res.message : "❌ " + res.message);
+  if (res.ok) refreshAll();
+}
+
 if (ADM_PASS && ADM_TOK) {
   document.getElementById("adm-pass").value = ADM_PASS;
   document.getElementById("adm-tok").value = ADM_TOK;
